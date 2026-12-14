@@ -17,27 +17,14 @@
   var parallax = window.ProfileParallax;
   var gsap = window.gsap;
   var ScrollTrigger = window.ScrollTrigger;
-  var parallaxLayers = parallax ? [
-    { element: doc.querySelector('.astrolabe'), section: doc.getElementById('library'), amount: 112, mobileAmount: 108, direction: 1 },
-  ].filter(function (layer) { return layer.element && layer.section; }) : [];
   var atmosphereLayers = parallax ? [
-    { element: doc.querySelector('.profile-atmo-gradient'), amount: 24, mobileAmount: 16, travel: 30, mobileTravel: 20, maxTravel: 96, mobileMaxTravel: 72, direction: -1 },
-    { element: doc.querySelector('.profile-atmo-texture'), amount: 30, mobileAmount: 20, travel: 38, mobileTravel: 24, maxTravel: 120, mobileMaxTravel: 88, direction: 1 },
-    { element: doc.querySelector('.profile-atmo-grid-far'), amount: 34, mobileAmount: 24, travel: 46, mobileTravel: 30, maxTravel: 150, mobileMaxTravel: 108, direction: -1 },
-    { element: doc.querySelector('.profile-atmo-grid-near'), amount: 62, mobileAmount: 42, travel: 82, mobileTravel: 50, maxTravel: 250, mobileMaxTravel: 150, direction: 1 },
-    { element: doc.querySelector('.profile-atmo-stars-far'), amount: 26, mobileAmount: 20, travel: 36, mobileTravel: 24, maxTravel: 130, mobileMaxTravel: 90, direction: -1 },
-    { element: doc.querySelector('.profile-atmo-stars-near'), amount: 54, mobileAmount: 34, travel: 72, mobileTravel: 46, maxTravel: 220, mobileMaxTravel: 140, direction: 1 },
-    { element: doc.querySelector('.profile-atmo-nebula-teal'), amount: 90, mobileAmount: 54, travel: 112, mobileTravel: 68, maxTravel: 320, mobileMaxTravel: 204, direction: -1 },
-    { element: doc.querySelector('.profile-atmo-nebula-gold'), amount: 132, mobileAmount: 76, travel: 150, mobileTravel: 90, maxTravel: 420, mobileMaxTravel: 270, direction: 1 },
-    { element: doc.querySelector('.profile-atmo-galaxy'), amount: 150, mobileAmount: 90, travel: 124, mobileTravel: 74, maxTravel: 360, mobileMaxTravel: 222, direction: -1 },
-    { element: doc.querySelector('.profile-atmo-clock-far'), amount: 170, mobileAmount: 96, travel: 96, mobileTravel: 64, maxTravel: 260, mobileMaxTravel: 192, direction: -1 },
-    { element: doc.querySelector('.profile-atmo-clock-near'), amount: 230, mobileAmount: 126, travel: 142, mobileTravel: 88, maxTravel: 380, mobileMaxTravel: 264, direction: 1 },
-    { element: doc.querySelector('.profile-atmo-dust'), amount: 74, mobileAmount: 44, travel: 88, mobileTravel: 54, maxTravel: 260, mobileMaxTravel: 162, direction: -1 }
+    { element: doc.querySelector('.profile-atmo-grid-far'), travel: 42, mobileTravel: 24, maxTravel: 110, mobileMaxTravel: 68, direction: -1 },
+    { element: doc.querySelector('.profile-atmo-stars-near'), travel: 98, mobileTravel: 54, maxTravel: 220, mobileMaxTravel: 140, direction: 1 }
   ].filter(function (layer) { return layer.element; }) : [];
   var open = false;
   var scheduled = false;
-  var animations = new Set();
-  var gsapTimelines = [];
+  var depthContext;
+
   var gsapTriggers = [];
   var gsapReady = false;
   var storyController = null;
@@ -155,7 +142,6 @@
     if (!scheduled) { scheduled = true; window.requestAnimationFrame(update); }
   }
   function preferenceChange() {
-    if (reduced.matches) { animations.forEach(function (animation) { animation.cancel(); }); animations.clear(); }
     if (!storyController || !storyController.isActive()) {
       if (reduced.matches) clearGsapMotion();
       else initGsapMotion();
@@ -164,21 +150,14 @@
   }
 
   function clearGsapMotion() {
+    if (depthContext) { depthContext.revert(); depthContext = null; }
     gsapTriggers.forEach(function (trigger) { trigger.kill(); });
-    gsapTimelines.forEach(function (timeline) { timeline.kill(); });
-    gsapTriggers = [];
-    gsapTimelines = [];
-    gsapReady = false;
-    doc.querySelectorAll('[data-gsap-reveal], [data-gsap-about], [data-gsap-about-card]').forEach(function (element) { element.style.removeProperty('opacity'); element.style.removeProperty('transform'); });
-    doc.querySelectorAll('.profile-atmo-zone-tint').forEach(function (element) { element.style.removeProperty('opacity'); });
-  }
 
-  function revealVector(direction) {
-    var mobileDistance = mobile.matches ? 92 : 180;
-    var mobileRise = mobile.matches ? 120 : 170;
-    if (direction === 'right') return { x: mobileDistance, y: 0 };
-    if (direction === 'left') return { x: -mobileDistance, y: 0 };
-    return { x: 0, y: mobileRise };
+    gsapTriggers = [];
+
+    gsapReady = false;
+
+    doc.querySelectorAll('.profile-atmo-zone-tint').forEach(function (element) { element.style.removeProperty('opacity'); });
   }
 
   function initZoneTintMotion() {
@@ -208,69 +187,51 @@
     crossfade(contactZone, collection, contact);
   }
 
-  function initCardRevealMotion() {
-    doc.querySelectorAll('[data-gsap-reveal]').forEach(function (card) {
-      var direction = card.getAttribute('data-gsap-reveal') || 'up';
-      var vector = revealVector(direction);
-      var overshoot = direction === 'up' ? { y: -3 } : null;
-      gsap.set(card, { opacity: 0, x: vector.x, y: vector.y });
-      var timeline = gsap.timeline({ paused: true });
-      timeline.to(card, { opacity: 1, x: 0, y: 0, duration: .62, ease: 'power3.out' });
-      if (overshoot) {
-        timeline.to(card, Object.assign({}, overshoot, { duration: .08, ease: 'power2.out' }))
-          .to(card, { x: 0, y: 0, duration: .14, ease: 'power2.out' });
+  function initFlowEntrances() {
+    // A tall section can span several phone screens. Trigger its parts individually.
+    var depthContextCleanups = [];
+    var groups = '.section-heading,.tools-heading,.project-card,.about-copy,.capabilities,.team-copy,.team-atlas,.uncharted-row>div,.connect-grid>div';
+    doc.querySelectorAll(groups).forEach(function (group) {
+      var scene = group.closest('[data-story-scene]').dataset.storyScene;
+      var tl = gsap.timeline({ paused: true });
+      var side = group.dataset.gsapReveal;
+      if (group.matches('.about-copy')) {
+        tl.fromTo(group.querySelectorAll('[data-gsap-about]'), { opacity: 0, y: 28 },
+          { opacity: 1, y: 0, duration: .82, stagger: .21, ease: 'power2.out' }, 0);
+      } else if (!group.matches('.team-atlas,.team-copy,.uncharted-row>div')) {
+        var offset = side === 'right' ? 82 : side === 'left' ? -82 : 0;
+        tl.fromTo(group, { opacity: 0, x: offset, y: side === 'up' ? 86 : 32 },
+          { opacity: 1, x: 0, y: 0, duration: .92, ease: 'power2.out' }, 0);
       }
-      timeline.eventCallback('onComplete', function () { gsap.set(card, { opacity: 1, x: 0, y: 0 }); });
-      gsapTimelines.push(timeline);
-      var trigger = ScrollTrigger.create({
-        trigger: card,
-        start: 'top 82%',
-        end: 'bottom top',
-        animation: timeline,
-        toggleActions: 'play none play reverse',
-        invalidateOnRefresh: true,
+      window.ProfileDepth.add(tl, scene, group, 0, scene === 'team' ? 1.52 : 1.25);
+      // Reset only after the component leaves the viewport, so small reversals
+      // near the entry point never interrupt an entrance.
+      ScrollTrigger.create({
+        trigger: group, start: 'clamp(top 92%)', end: 'bottom top',
+        onEnter: function () { tl.play(); },
+        onEnterBack: function () { tl.play(); },
+        onLeave: function () { if (!group.matches(':focus-within')) tl.pause(0); },
       });
-      gsapTriggers.push(trigger);
-      if (card.getBoundingClientRect().top <= window.innerHeight * .82) timeline.play(0);
+      ScrollTrigger.create({
+        trigger: group, start: 'top bottom',
+        onLeaveBack: function () { if (!group.matches(':focus-within')) tl.pause(0); }
+      });
+      var revealFocus = function () { tl.progress(1).pause(); };
+      group.addEventListener('focusin', revealFocus);
+      depthContextCleanups.push(function () { group.removeEventListener('focusin', revealFocus); });
     });
+    return function () {
+      depthContextCleanups.forEach(function (remove) { remove(); });
+      depthContextCleanups = [];
+    };
   }
 
-  function initAboutRevealMotion() {
-    var about = doc.getElementById('about');
-    if (!about) return;
-    var beats = Array.from(about.querySelectorAll('[data-gsap-about]'));
-    var card = about.querySelector('[data-gsap-about-card="right"]');
-    if (!beats.length || !card) return;
-    var rise = mobile.matches ? 14 : 22;
-    var cardOffset = mobile.matches ? 72 : 120;
-    gsap.set(beats, { opacity: 0, y: rise });
-    gsap.set(card, { opacity: 0, x: cardOffset });
-    var timeline = gsap.timeline({ paused: true });
-    timeline.to(beats, { opacity: 1, y: 0, duration: .82, stagger: .2, ease: 'power3.out' }, 0)
-      .to(card, { opacity: 1, x: 0, duration: 1, ease: 'power3.out' }, .18);
-    timeline.eventCallback('onComplete', function () {
-      gsap.set(beats, { opacity: 1, y: 0 });
-      gsap.set(card, { opacity: 1, x: 0 });
-    });
-    gsapTimelines.push(timeline);
-    var trigger = ScrollTrigger.create({
-      trigger: about,
-      start: 'top 62%',
-      end: 'bottom 18%',
-      animation: timeline,
-      toggleActions: 'play none play reverse',
-      invalidateOnRefresh: true,
-    });
-    gsapTriggers.push(trigger);
-    if (about.getBoundingClientRect().top <= window.innerHeight * .62) timeline.play(0);
-  }
 
   function initGsapMotion() {
     if (gsapReady || reduced.matches || !gsap || !ScrollTrigger || (storyController && storyController.isActive())) return;
     gsap.registerPlugin(ScrollTrigger);
     initZoneTintMotion();
-    initCardRevealMotion();
-    initAboutRevealMotion();
+    if (window.ProfileDepth) depthContext = gsap.context(initFlowEntrances);
     gsapReady = true;
     window.addEventListener('load', function () { ScrollTrigger.refresh(); }, { once: true });
   }
@@ -282,15 +243,7 @@
       var offset = reduced.matches ? 0 : parallax.scrollOffset(window.scrollY, viewportHeight, mobile.matches ? layer.mobileTravel : layer.travel, layer.direction, mobile.matches ? layer.mobileMaxTravel : layer.maxTravel);
       layer.element.style.setProperty('--parallax-y', offset.toFixed(3) + 'px');
     });
-    parallaxLayers.forEach(function (layer) {
-      var offset = 0;
-      if (!reduced.matches) {
-        var rect = layer.section.getBoundingClientRect();
-        var progress = parallax.sectionProgress({ top: rect.top, height: rect.height, viewportHeight: viewportHeight });
-        offset = parallax.offsetFor(progress, mobile.matches ? layer.mobileAmount : layer.amount, layer.direction);
-      }
-      layer.element.style.setProperty('--parallax-y', offset.toFixed(3) + 'px');
-    });
+
   }
   function listen(query, callback) {
     if (query.addEventListener) query.addEventListener('change', callback);
@@ -315,12 +268,8 @@
 
   function syncStoryMode(active, state) {
     if (active) {
-      animations.forEach(function (animation) { animation.cancel(); });
-      animations.clear();
       clearGsapMotion();
     } else if (state && state.permanentFlow) {
-      animations.forEach(function (animation) { animation.cancel(); });
-      animations.clear();
       clearGsapMotion();
     } else {
       initGsapMotion();
@@ -340,26 +289,6 @@
   syncViewport();
   update();
 
-  // Content is visible before, during, and after initialization. WAAPI adds
-  // decoration only: no inline opacity/visibility survives cancellation or errors.
-  if ('IntersectionObserver' in window) {
-    var observer = new IntersectionObserver(function (entries) {
-      entries.forEach(function (entry) {
-        if (!entry.isIntersecting) return;
-        if (storyController && storyController.isActive() && entry.target.closest('[data-story-scene]')) return;
-        observer.unobserve(entry.target);
-        if (reduced.matches || typeof entry.target.animate !== 'function') return;
-        var animation = entry.target.animate([
-          { opacity: 0.7, transform: 'translateY(16px)' },
-          { opacity: 1, transform: 'translateY(0)' }
-        ], { duration: 480, easing: 'cubic-bezier(.22,1,.36,1)' });
-        animations.add(animation);
-        animation.onfinish = function () { animations.delete(animation); };
-        animation.oncancel = function () { animations.delete(animation); };
-      });
-    }, { threshold: 0.08 });
-    doc.querySelectorAll('.reveal:not([data-gsap-reveal]):not([data-gsap-about-card])').forEach(function (element) { observer.observe(element); });
-  }
   initGsapMotion();
   var initial = destination(window.location.hash);
   if (initial && !(storyController && storyController.navigate(initial.id, { focus: true, instant: true }))) focusDestination(initial, false);

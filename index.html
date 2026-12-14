@@ -3,21 +3,23 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#F7F2E7">
-  <title>Chatchon — Telecom, Data &amp; Tools</title>
-  <meta name="description" content="Chatchon's portfolio: telecom engineering, data analytics, and practical tools. Explore Radio Planning Tools, Task Planner, CodeSnippet, and the CONY AI team.">
+  <meta name="theme-color" content="#080b13">
+  <title>Chatchon — Data Analysis &amp; Engineering</title>
+  <meta name="description" content="Explore Chatchon’s data analysis, visualizations and engineering tools. Explore Radio Planning Tools, Task Planner, CodeSnippet, and the CONY AI team.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&family=Sora:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="mainpage_component/profile_style.css?v=20261010b">
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=IBM+Plex+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="mainpage_component/profile_style.css?v=20261213c">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%2318354A'/%3E%3Ctext x='32' y='45' font-family='Georgia' font-size='44' text-anchor='middle' fill='%23F7F2E7'%3EC%3C/text%3E%3C/svg%3E">
   <link rel="stylesheet" href="library/text/shiny_text/shiny_text.css">
+  <script defer src="mainpage_component/field.js"></script>
   <script src="mainpage_component/profile_parallax.js?v=20260917c" defer></script>
   <script src="mainpage_component/gsap/gsap.min.js" defer></script>
   <script src="mainpage_component/gsap/ScrollTrigger.min.js" defer></script>
-  <script src="mainpage_component/profile_story_model.js?v=20261010d" defer></script>
-  <script src="mainpage_component/profile_story.js?v=20261010j" defer></script>
-  <script src="mainpage_component/profile_motion.js?v=20261010d" defer></script>
+  <script src="mainpage_component/profile_story_model.js?v=20261213c" defer></script>
+  <script src="mainpage_component/profile_depth.js?v=20261213c" defer></script>
+  <script src="mainpage_component/profile_story.js?v=20261213c" defer></script>
+  <script src="mainpage_component/profile_motion.js?v=20261213c" defer></script>
   <script src="library/text/shiny_text/shiny_text.js" defer></script>
 </head>
 <body data-theme="paper">
@@ -25,23 +27,14 @@
     <div class="profile-atmo-zone-tint profile-atmo-zone-tint-intro"></div>
     <div class="profile-atmo-zone-tint profile-atmo-zone-tint-collection"></div>
     <div class="profile-atmo-zone-tint profile-atmo-zone-tint-contact"></div>
-    <div class="profile-atmo-gradient"></div>
-    <div class="profile-atmo-texture"></div>
-    <div class="profile-atmo-grid profile-atmo-grid-far"></div>
-    <div class="profile-atmo-grid profile-atmo-grid-near"></div>
-    <div class="profile-atmo-stars profile-atmo-stars-far"></div>
-    <div class="profile-atmo-stars profile-atmo-stars-near"></div>
-    <div class="profile-atmo-nebula profile-atmo-nebula-teal"></div>
-    <div class="profile-atmo-nebula profile-atmo-nebula-gold"></div>
-    <div class="profile-atmo-galaxy"></div>
-    <div class="profile-atmo-clock profile-atmo-clock-far"><span></span></div>
-    <div class="profile-atmo-clock profile-atmo-clock-near"><span></span></div>
-    <div class="profile-atmo-dust"></div>
+    <div class="profile-atmo-grid-far"></div>
+    <canvas id="wave"></canvas>
+    <div class="profile-atmo-stars-near"></div>
   </div>
   <a class="skip-link" href="#main">Skip to content</a>
   <header class="site-header" id="mainNav">
     <nav class="nav wrap" aria-label="Main navigation">
-      <a class="nav-logo" href="#library" aria-label="Chatchon — home"><span class="brand-mark" aria-hidden="true">C<span>✦</span></span><span>CHATCHON<span class="brand-sub">HALLOWEENCONYCODING</span></span></a>
+      <a class="nav-logo" href="#library" aria-label="Chatchon — home"><svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="4" d="M36 12Q22 -3 9 9T9 31Q22 43 36 28M30 16Q22 7 15 15T15 25Q22 33 30 24"/><circle fill="var(--accent)" cx="21" cy="20" r="3"/></svg>Chatchon</a>
       <button class="nav-toggle" id="navToggle" aria-label="Toggle navigation" aria-controls="navLinks" aria-expanded="false" hidden><span></span><span></span></button>
       <div class="nav-links" id="navLinks">
         <a class="nav-link" href="#celestial">Projects</a>
@@ -55,30 +48,14 @@
     <div class="profile-zone profile-zone-intro" data-zone="intro">
     <div class="story-stage" data-story-stage="intro">
     <section class="hero section paper story-scene" data-story-scene="intro" id="library" aria-labelledby="hero-name" data-theme="paper" tabindex="-1">
-      <div class="wrap hero-grid">
-        <div class="hero-copy reveal">
-          <p class="eyebrow"><span class="small-star" aria-hidden="true">✦</span> THE CLOCKWORK LIBRARY</p>
-          <p class="hero-intro">Hello, I’m</p>
-          <h1 class="hero-name" id="hero-name" data-shiny-text data-shiny-color="#18354a" data-shiny-color-shine="#ffffff" data-shiny-speed="8" data-shiny-spread="110" data-shiny-direction="left">Chatchon<span class="name-period">.</span></h1>
-          <p class="hero-role">Telecom engineer. Data explorer. Tool builder.</p>
-          <p class="hero-value">I turn complex engineering data into <em>clearer decisions</em> and practical tools.</p>
-          <div class="hero-actions">
-            <a class="button button-primary hero-cta" href="#celestial">View projects <span aria-hidden="true">↘</span></a>
-            <a class="button button-text" href="https://www.linkedin.com/in/chatchon-prajayapipatana/">Connect on LinkedIn <span aria-hidden="true">↗</span></a>
-          </div>
-          <div class="hero-meta"><span>BASED IN THAILAND</span><span>TELECOM · DATA · CODE</span></div>
-        </div>
-        <div class="hero-art">
-          <div class="astrolabe" aria-hidden="true"><div class="astro-ring ring-outer"></div><div class="astro-ring ring-middle"></div><div class="astro-ring ring-inner"></div><span class="astro-north">XII</span><span class="astro-south">VI</span><span class="astro-west">IX</span><span class="astro-east">III</span><span class="astro-line"></span><span class="astro-dot"></span></div>
-          <a class="hero-preview" href="https://halloweenconycoding.github.io/Radio_Planning_Tools/" aria-label="Explore Radio Planning Tools">
-            <div class="preview-bar"><span><i></i><i></i><i></i></span><span>FIELD NOTES / 001</span><span aria-hidden="true">↗</span></div>
-            <img src="mainpage_component/previews/radio-planning.jpg" width="1440" height="985" alt="Preview of the Radio Planning Tools website" fetchpriority="high">
-            <div class="preview-caption"><span><span class="eyebrow">FEATURED WORK</span><strong>Radio Planning Tools</strong></span><span class="round-arrow" aria-hidden="true">↗</span></div>
-          </a>
-          <p class="art-note">Where gears &amp; graphs meet code.</p>
-        </div>
+      <div class="wrap opening">
+        <p class="eyebrow origin"><span></span>Thailand &nbsp; / &nbsp; Data &amp; engineering</p>
+        <h1 id="hero-name"><span class="signature" data-shiny-text data-shiny-color="#f6f8ff" data-shiny-color-shine="#7de6ff" data-shiny-speed="8" data-shiny-spread="110" data-shiny-direction="left">Chatchon</span><span class="period">.</span></h1>
+        <p class="headline">I turn data into <em>tools.</em></p>
+        <p class="pitch">I analyze network performance, map coverage and build software for the people planning 4G and 5G networks at AIS.</p>
+        <div class="actions"><a class="button" href="#celestial">Explore projects <span aria-hidden="true">↘</span></a><a class="plain" href="#about">More about me <span aria-hidden="true">↓</span></a></div>
+        <div class="indexline" aria-hidden="true"><i></i>Python &nbsp; / &nbsp; pandas &nbsp; / &nbsp; QGIS &nbsp; / &nbsp; Power BI</div>
       </div>
-      <div class="wrap hero-bottom"><span>ENGINEERING CURIOSITY, PUT INTO PRACTICE.</span><a href="#celestial">Explore the collection <span aria-hidden="true">↓</span></a></div>
     </section>
     <div class="story-controls" data-story-controls aria-label="Story navigation"><button type="button" data-story-prev aria-label="Previous scene">←</button><span data-story-status aria-live="polite">Scene 1 of 7</span><button type="button" data-story-next aria-label="Next scene">→</button></div>
     </div>
@@ -88,11 +65,11 @@
     <div class="story-stage" data-story-stage="collection">
     <section class="section night projects story-scene" data-story-scene="radio" id="celestial" aria-labelledby="projects-title" data-theme="night" tabindex="-1">
       <div class="wrap">
-        <div class="section-heading reveal"><div><p class="eyebrow">01 / THE CELESTIAL ARCHIVE</p><h2 id="projects-title">Built for the <em>real world.</em></h2></div><p>Small tools. Practical problems.<br>A collection of things I’ve built.</p></div>
+        <div class="section-heading reveal"><div><p class="eyebrow">01 &nbsp; / &nbsp; ENGINEERING</p><h2 id="projects-title">Selected <em>work.</em></h2></div><p>How far will a signal reach when the antenna angle changes?</p></div>
         <div class="project-grid">
           <article class="project-card project-featured reveal" data-gsap-reveal="up">
             <div class="project-image"><img class="project-preview" src="mainpage_component/previews/radio-tool-v8.jpg" width="1280" height="720" alt="Cell Coverage Calculator V8 showing demo antenna parameters and calculated beam visualization" loading="lazy"></div>
-            <div class="project-copy"><div class="card-kicker"><span>01 / ENGINEERING</span><span class="status">FEATURED</span></div><h3>Radio Planning<br>Tools</h3><p>Precision instruments for cell coverage, antenna visualization, and RF planning. Built from the engineering problems I work with.</p><ul class="tags" aria-label="Project capabilities"><li>RF planning</li><li>Coverage</li><li>Visualization</li></ul><a class="project-link" href="https://halloweenconycoding.github.io/Radio_Planning_Tools/">Open Radio Planning Tools <span aria-hidden="true">↗</span></a></div>
+            <div class="project-copy"><div class="card-kicker"><span>01 / ENGINEERING</span><span class="status">FEATURED</span></div><h3>Radio Planning<br>Tools</h3><p>I built a calculator that turns antenna settings into a visual estimate of coverage. Change the tilt and compare where the beam meets the ground.</p><ul class="tags" aria-label="Project capabilities"><li>RF planning</li><li>Coverage</li><li>Visualization</li></ul><a class="project-link" href="https://halloweenconycoding.github.io/Radio_Planning_Tools/">Open Radio Planning Tools <span aria-hidden="true">↗</span></a></div>
           </article>
         </div>
       </div>
@@ -100,7 +77,7 @@
 
     <section class="section night projects story-scene story-tools" data-story-scene="tools" id="story-tools" aria-label="More projects" data-theme="night" tabindex="-1">
       <div class="wrap">
-        <div class="tools-heading"><p class="eyebrow">01 / THE CELESTIAL ARCHIVE</p><h2>Different tools.<br><em>Same curiosity.</em></h2></div>
+        <div class="tools-heading"><p class="eyebrow">02 &nbsp; / &nbsp; PRODUCTIVITY &amp; CODE</p><h2>Tools for <em>everyday work.</em></h2></div>
         <div class="project-grid project-pair">
           <article class="project-card reveal" data-gsap-reveal="right">
             <div class="project-image"><img class="project-preview" src="mainpage_component/previews/task-board.jpg" width="1280" height="720" alt="Task Planner board with sample tasks in To Do, In Progress, and Done" loading="lazy"></div>
@@ -116,7 +93,7 @@
 
     <section class="section night about story-scene" data-story-scene="workbench" id="about" aria-labelledby="about-title" data-theme="night" tabindex="-1">
       <div class="wrap about-grid">
-        <div class="about-copy reveal"><p class="eyebrow" data-gsap-about="eyebrow">02 / BEHIND THE WORK</p><h2 id="about-title" data-gsap-about="heading">An engineer’s mind.<br><em>A builder’s curiosity.</em></h2><p data-gsap-about="body-1">I’m Beer — Chatchon. My work sits between telecommunications, data, and software. At AIS in Thailand, I support 4G and 5G network planning and optimization.</p><p data-gsap-about="body-2">When the tools don’t fit the workflow, I enjoy building something that does. That curiosity is also leading me further into data analytics.</p><details class="story" data-gsap-about="story"><summary><span>Read my full story</span><span class="disclosure-symbol" aria-hidden="true">+</span></summary><div class="story-content"><p class="bio-text">I graduated in <strong>Electrical Engineering</strong> from <span class="highlight"><strong>Chulalongkorn University</strong></span>, with a focus on communications and telecommunications. Today, I work at <strong class="ais-gradient">AIS</strong> (Advanced Info Service Public Company Limited) in Thailand, where I support <strong class="teal">4G and 5G</strong> network planning and optimization.</p>
+        <div class="about-copy reveal"><p class="eyebrow" data-gsap-about="eyebrow">03 &nbsp; / &nbsp; ABOUT ME</p><h2 id="about-title" data-gsap-about="heading">Behind the <em>work.</em></h2><p data-gsap-about="body-1">I’m Beer — Chatchon. My work sits between telecommunications, data, and software. At AIS in Thailand, I support 4G and 5G network planning and optimization.</p><p data-gsap-about="body-2">When the tools don’t fit the workflow, I enjoy building something that does. That curiosity is also leading me further into data analytics.</p><details class="story" data-gsap-about="story"><summary><span>Read my full story</span><span class="disclosure-symbol" aria-hidden="true">+</span></summary><div class="story-content"><p class="bio-text">I graduated in <strong>Electrical Engineering</strong> from <span class="highlight"><strong>Chulalongkorn University</strong></span>, with a focus on communications and telecommunications. Today, I work at <strong class="ais-gradient">AIS</strong> (Advanced Info Service Public Company Limited) in Thailand, where I support <strong class="teal">4G and 5G</strong> network planning and optimization.</p>
 <p class="bio-text">Although my role is in telecommunications, much of the work I enjoy most involves <strong class="teal">data</strong>. I work with information from different sources, clean and validate datasets, analyse KPI trends, and create visualizations to support engineering decisions. Through both assigned and self-initiated projects, I have become increasingly interested in how data can be structured and used to solve practical problems.</p>
 <p class="bio-text">When existing tools do not fit my team’s workflow, I build my own. Using <strong class="teal">Python, pandas, Excel, Power Query, QGIS, and Power BI</strong>, I have created tools for data processing, geospatial visualization, antenna analysis, KPI analysis, and workflow automation. My <span class="highlight"><strong>Radio Planning Tools</strong></span> project grew from this interest in combining technical knowledge, data, and software to make everyday work more effective.</p>
 <p class="bio-text">I am still connected to telecommunications, but I am increasingly interested in developing further in <strong class="teal">data analytics</strong>. I enjoy taking complex information, making it more structured and understandable, and creating practical tools for the people who use them. I am also currently developing my <span class="highlight"><strong>SQL</strong></span> skills as I continue building toward this direction.</p></div></details></div>
@@ -126,23 +103,24 @@
 
     <section class="section night team story-scene" data-story-scene="team" id="ai-team" aria-labelledby="team-title" data-theme="night" tabindex="-1">
       <div class="wrap team-panel reveal">
-        <div class="team-copy"><p class="eyebrow">03 / THE OPERATING ATLAS</p><h2 id="team-title">One curious mind.<br><em>A team of perspectives.</em></h2><p>Meet CONY, my personal AI operating team. Explore how I organize specialized agents for research, design, development, and review.</p><a class="button button-gold" href="categories/AI%20Operating%20Team/v4_base44_0_converted_by_codex/index.html">Explore the AI team <span aria-hidden="true">↗</span></a></div>
+        <div class="team-copy"><p class="eyebrow">04 &nbsp; / &nbsp; AI TEAM</p><h2 id="team-title">Meet <em>CONY.</em></h2><p>I organize my AI assistants by role. CONY coordinates the work, MUSE designs, ORIN builds and NYX reviews.</p><a class="button button-gold" href="categories/AI%20Operating%20Team/v4_base44_0_converted_by_codex/index.html">Explore the AI team <span aria-hidden="true">↗</span></a></div>
         <div class="team-atlas" aria-label="A preview of the CONY team: CONY coordinates, MUSE designs, ORIN builds, NYX reviews"><div class="team-lead"><img src="categories/AI%20Operating%20Team/Agent%20Portraits/cony.png" width="160" height="160" loading="lazy" alt=""><strong>CONY</strong><span>Coordinates</span></div><div class="team-branches"><div><img src="categories/AI%20Operating%20Team/Agent%20Portraits/muse.png" width="112" height="112" loading="lazy" alt=""><strong>MUSE</strong><span>Designs</span></div><div><img src="categories/AI%20Operating%20Team/Agent%20Portraits/orin.png" width="112" height="112" loading="lazy" alt=""><strong>ORIN</strong><span>Builds</span></div><div><img src="categories/AI%20Operating%20Team/Agent%20Portraits/nyx.png" width="112" height="112" loading="lazy" alt=""><strong>NYX</strong><span>Reviews</span></div></div></div>
       </div>
     </section>
 
-    <section class="section night uncharted story-scene" data-story-scene="horizon" id="uncharted" aria-labelledby="uncharted-title" data-theme="night" tabindex="-1"><div class="wrap uncharted-row"><span class="uncharted-orbit" aria-hidden="true">✦</span><div><p class="eyebrow">04 / ON THE HORIZON</p><h2 id="uncharted-title">The Uncharted Realm</h2><p>A little room for creative experiments. More to explore in time.</p></div><span class="coming-soon">IN EXPLORATION</span></div></section>
+    <section class="section night uncharted story-scene" data-story-scene="horizon" id="uncharted" aria-labelledby="uncharted-title" data-theme="night" tabindex="-1"><div class="wrap uncharted-row"><div><p class="eyebrow">05 &nbsp; / &nbsp; IN PROGRESS</p><h2 id="uncharted-title">Learning <em>SQL.</em></h2><p>I’m building on my experience with Python and pandas to explore data directly in databases.</p></div><div class="query" aria-hidden="true"><code><span>SELECT</span> region, AVG(kpi)</code><code><span>FROM</span> measurements</code><code><span>GROUP BY</span> region<span>;</span></code></div></div></section>
     <div class="story-controls" data-story-controls aria-label="Story navigation"><button type="button" data-story-prev aria-label="Previous scene">←</button><span data-story-status aria-live="polite">Scene 2 of 7</span><button type="button" data-story-next aria-label="Next scene">→</button></div>
     </div>
     </div>
 
     <div class="profile-zone profile-zone-contact" data-zone="contact">
     <div class="story-stage" data-story-stage="contact">
-    <section class="section paper connect story-scene" data-story-scene="contact" id="connect" aria-labelledby="connect-title" data-theme="paper" tabindex="-1"><div class="wrap connect-grid"><div><p class="eyebrow">THE NEXT CHAPTER</p><h2 id="connect-title">Good work starts<br>with <em>a conversation.</em></h2><p>Explore the code, exchange an idea, or just say hello.</p></div><div class="connect-links"><a href="https://www.linkedin.com/in/chatchon-prajayapipatana/"><span><small>LET’S TALK</small>LinkedIn</span><span aria-hidden="true">↗</span></a><a href="https://github.com/HalloweenConyCoding"><span><small>EXPLORE THE CODE</small>GitHub</span><span aria-hidden="true">↗</span></a></div></div></section>
+    <section class="section paper connect story-scene" data-story-scene="contact" id="connect" aria-labelledby="connect-title" data-theme="paper" tabindex="-1"><div class="wrap connect-grid"><div><p class="eyebrow">06 &nbsp; / &nbsp; CONTACT</p><h2 id="connect-title">Let’s talk <em>data.</em></h2><p>I’m interested in roles where I can analyze data, build tools and help teams make decisions.</p></div><div class="connect-links"><a href="https://www.linkedin.com/in/chatchon-prajayapipatana/"><span><small>LET’S TALK</small>LinkedIn</span><span aria-hidden="true">↗</span></a><a href="https://github.com/HalloweenConyCoding"><span><small>EXPLORE THE CODE</small>GitHub</span><span aria-hidden="true">↗</span></a></div></div></section>
     <div class="story-controls" data-story-controls aria-label="Story navigation"><button type="button" data-story-prev aria-label="Previous scene">←</button><span data-story-status aria-live="polite">Scene 7 of 7</span><button type="button" data-story-next aria-label="Next scene">→</button></div>
     </div>
     </div>
   </main>
-  <footer class="footer paper"><div class="wrap footer-inner"><p>© 2025–2026 Chatchon <span> / HalloweenConyCoding</span></p><p>Crafted with gears &amp; starlight <span aria-hidden="true">✦</span></p><a href="#library">Back to top ↑</a></div></footer>
+  <dialog id="preview" aria-label="Project preview"><form method="dialog"><button aria-label="Close preview">×</button></form><img alt=""></dialog>
+  <footer class="footer paper"><div class="wrap footer-inner"><p>© 2025–2026 Chatchon <span> / HalloweenConyCoding</span></p><p>Thailand</p><a href="#library">Back to top ↑</a></div></footer>
 </body>
 </html>

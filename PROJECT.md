@@ -1,20 +1,21 @@
 # PROJECT.md
 
 ## Current State
-Plain static portfolio. Root homepage keeps a clockwork cream hero, dark project gallery, About/story disclosure, compact AI team atlas, Uncharted teaser, and contact section. On capable desktop viewports, it enhances these sections into three fixed scroll-driven zones with seven reversible scenes. It uses the checked-in GSAP/ScrollTrigger runtime, retains native scrolling, and falls back to readable document flow when the viewport, scene height, reduced-motion preference, forced-colors mode, or runtime is unsuitable. The public Task Planner entry remains a privacy-first Public Workspace flow with an editorial cream/pastel landing page, local workspace template download, public-safe Tasks and Calendar pages synchronized from the latest Cony Workspace structure, and a local file connection gate that keeps editing locked until write permission is granted.
+
+2026-12-13 — The homepage now presents data analysis and engineering for hiring managers. A decorative, pointer-responsive waveform sits behind the opening and contact scenes. It represents no dataset or client work. Keep all sample data private to the public demos and use only public-safe previews. Each screenshot opens in a native dialog.
+
+Plain static portfolio. Root homepage keeps a dark typographic introduction, project gallery, About disclosure, AI portrait gallery, SQL learning section, and contact section. On capable desktop viewports, it enhances these sections into three fixed scroll-driven zones with seven reversible scenes. It uses the checked-in GSAP/ScrollTrigger runtime, retains native scrolling, and falls back to readable document flow when the viewport, scene height, reduced-motion preference, forced-colors mode, or runtime is unsuitable. The public Task Planner entry remains a privacy-first Public Workspace flow with an editorial cream/pastel landing page, local workspace template download, public-safe Tasks and Calendar pages synchronized from the latest Cony Workspace structure, and a local file connection gate that keeps editing locked until write permission is granted.
 
 ## Current Goal
 Maintain and visually review the implemented fixed-zone scrollytelling in `docs/superpowers/specs/2026-10-09-fixed-zone-scrollytelling.md`. The intro, collection, and contact stages pin in sequence on eligible desktops; each stage releases as the next enters. The implementation is uncommitted. Do not commit, push, or deploy without authorization.
 
 ## Key Decisions
-- Preserve the clockwork/celestial identity with ivory, navy, bronze, and teal; show real project interfaces early.
+- Use ink, mint, cyan and white with Manrope and Instrument Serif; show real project interfaces early.
 - Keep native scrolling at every size. The local `profile_story.js` controller uses GSAP/ScrollTrigger to pin each of the three stages only after measuring viewport and scene capacity; small screens, short viewports, accessibility preferences, and setup failures use native flow. Do not use wheel interception, scroll snapping, nested pins, or a floating chapter rail.
 - Keep one story controller as the owner of foreground scene transforms, zone tint, pin lifecycle, and scene accessibility. The legacy motion controller owns navigation, header handoff, and decorative parallax, and suspends its foreground/tint animations while story mode is active.
 - Keep content visible without JavaScript. Mobile navigation supports hidden/inert state, Escape, and destination focus.
 - Preserve the local ShinyText effect on the name with an 8-second wipe; keep the role line static. Respect reduced-motion and forced-colors preferences.
-- Keep parallax limited to decorative background layers: the astrolabe and fixed atmosphere use separate slow amplitudes while foreground content remains stable. The intro and collection use only the fixed wallpaper plus zone filters; no clipped section-local picture is layered over it. Mobile uses smaller offsets and reduced-motion disables transforms.
-- Keep the depth stack explicit: translucent underlays use `z-index: 0`, while hero/project content sits at `z-index: 1`; no decorative layer is allowed to become an opaque foreground sheet.
-- Use a fixed atmospheric root inspired by the Radio Planning Tools page: independent grid, texture, star, nebula, generated galaxy, orbit-clock, gradient, and dust layers use capped per-viewport scroll travel at different speeds, while section-local accents retain their own progress.
+- Keep grid and star parallax independent from the waveform. The field script handles the decorative canvas and project dialogs. Reduced motion uses a stationary waveform. The legacy paper and night identifiers select persistent stage tints.
 - Use native details for the full biography, preserving all four existing paragraphs.
 - Public preview images contain public interfaces or seeded demo data only. Never copy private workspace data or persistence settings into the public demo.
 - Capture the Planning Tools landing controls completely and retain the image's natural aspect ratio.
@@ -195,3 +196,7 @@ Newest first.
 - Native Enter/Space buttons and Escape restore focus correctly. Inactive faces use `inert` and `aria-hidden`; visible focus, touch targets and a thin scrollbar support reading. Existing 23 public agents and portraits are preserved; no private source data was imported.
 - Validation: browser regression checks reproduced the missing animation and accidental detail closure before the fix; 15 checks passed at desktop, and mobile animation/details/keyboard checks passed at 390×844 with zero horizontal overflow and no browser errors/warnings. JavaScript syntax and diff whitespace checks passed. Node suite: 12/13 pass; the existing Task Planner connection test still expects `tasks-stack.svg` while its navigation uses `tasks-checklist-dark.svg`.
 - Evidence: `tests/ai_team.behavior.test.mjs`, `docs/qa/ai-team-card-flip-20261010.png`. No commit, push or deployment.
+
+## Component motion — 2026-12-13
+
+The local GSAP timelines share component poses in `mainpage_component/profile_depth.js`. Desktop uses the pinned story timeline. Smaller screens trigger each group independently so content below the fold has its own entrance. Section focus from hash navigation is temporary. Keep focused controls accessible when the active scene changes. Check forward and reverse scrolling from both the root and #library.

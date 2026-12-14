@@ -261,6 +261,20 @@
         timeline.to(contact, { opacity: 1, x: 0, y: 0, duration: .25, ease: 'power3.out' }, 0);
         timeline.to(contact, { opacity: 1, x: 0, y: 0, duration: .75, ease: 'none' }, .25);
       }
+      // Animate inner surfaces while the stage owns the outer reveal and exit.
+      if (window.ProfileDepth && zoneName !== 'intro') {
+        var names = zoneName === 'contact' ? ['contact'] : Object.keys(intervals);
+        names.forEach(function (name) {
+          var interval = name === 'contact' ? [0, 1] : intervals[name];
+          var width = interval[1] - interval[0];
+          var lead = name === 'tools' || name === 'team' || name === 'horizon' ? width * .2 : 0;
+          var span = width * (name === 'workbench' ? .4 : .25) + lead;
+          var scene = document.getElementById(sceneDestinations[name]);
+          window.ProfileDepth.add(timeline, name, scene, interval[0] - lead, span, function (el) {
+            rememberStyle(el, animated);
+          });
+        });
+      }
       timelines.push(timeline);
       return timeline;
     }
@@ -268,6 +282,12 @@
     function syncAccessibility(sceneName) {
       var focused = document.activeElement && document.activeElement.closest
         ? document.activeElement.closest('[data-story-scene]') : null;
+      // A section receives temporary focus after a hash jump. Retain only
+      // actual controls when leaving it, or the old scene covers the next.
+      if (focused && focused === document.activeElement && focused.dataset.storyScene !== sceneName) {
+        focused.blur();
+        focused = null;
+      }
       if (focused && focused.dataset.storyScene !== sceneName) previousFocusedScene = focused;
       else if (!focused || focused.dataset.storyScene === sceneName) previousFocusedScene = null;
       var retained = previousFocusedScene;

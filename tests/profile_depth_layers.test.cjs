@@ -23,26 +23,18 @@ function property(body, name) {
 
 // Keep the layered wallpaper independent from the fixed-zone foreground system.
 assert.equal((html.match(/class="profile-atmosphere"/g) || []).length, 1, 'profile needs one fixed atmosphere root');
-for (const layer of ['profile-atmo-gradient', 'profile-atmo-texture', 'profile-atmo-grid-far', 'profile-atmo-grid-near', 'profile-atmo-stars-far', 'profile-atmo-stars-near', 'profile-atmo-nebula-teal', 'profile-atmo-nebula-gold', 'profile-atmo-galaxy', 'profile-atmo-clock-far', 'profile-atmo-clock-near', 'profile-atmo-dust']) {
-  assert.match(html, new RegExp(`class="[^\"]*${layer}[^\"]*"`), `missing ${layer} atmosphere layer`);
-}
-assert.ok(fs.existsSync(__dirname + '/../mainpage_component/profile_galaxy_showcase.png'), 'generated showcase wallpaper must be present');
+assert.match(html, /<canvas id="wave"><\/canvas>/);
+assert.doesNotMatch(html, /demand.js|orders per hour|study-note/i);
 assert.ok(fs.existsSync(__dirname + '/../mainpage_component/previews/radio-tool-v8.jpg'), 'current V8 calculator preview must be present');
 assert.match(html, /src="mainpage_component\/previews\/radio-tool-v8\.jpg"/);
 assert.equal(property(rule(css, '.profile-atmosphere'), 'position'), 'fixed');
 assert.equal(property(rule(css, '.profile-atmosphere'), 'z-index'), '0');
-assert.match(property(rule(css, '.paper'), 'background-color'), /^rgba\(/);
+assert.equal(property(rule(css, '.paper'), 'background-color'), 'transparent');
 assert.match(property(rule(css, '.night'), 'background-color'), /^(rgba\(|transparent)/);
-for (const selector of ['.profile-atmo-gradient', '.profile-atmo-texture', '.profile-atmo-grid', '.profile-atmo-stars', '.profile-atmo-nebula', '.profile-atmo-galaxy', '.profile-atmo-clock', '.profile-atmo-dust']) {
-  assert.match(property(rule(css, selector), 'transform'), /var\(--parallax-y/);
-}
+assert.match(css, /translateY\(var\(--parallax-y/);
 assert.doesNotMatch(html, /class="stars"|class="hero-texture"/, 'zones must share the fixed wallpaper');
 assert.equal(property(rule(css, '.hero.paper'), 'background-color'), 'transparent');
 assert.equal(property(rule(css, '.footer.paper'), 'background-color'), 'transparent');
-assert.equal(property(rule(css, '.profile-atmo-galaxy'), 'mix-blend-mode'), 'normal');
-assert.match(property(rule(css, '.profile-atmo-galaxy'), 'transition'), /opacity 1\.1s ease, filter 1\.1s ease/);
-assert.doesNotMatch(css, /body\[data-theme="night"\]\s+\.profile-atmo-gradient/);
-
 // The semantic document remains usable before enhancement and in every fallback.
 assert.deepEqual([...html.matchAll(/data-zone="([^"]+)"/g)].map((match) => match[1]), ['intro', 'collection', 'contact']);
 assert.deepEqual([...html.matchAll(/data-story-scene="([^"]+)"/g)].map((match) => match[1]), ['intro', 'radio', 'tools', 'workbench', 'team', 'horizon', 'contact']);
@@ -94,10 +86,7 @@ assert.match(css, /@media \(forced-colors:\s*active\)/);
 // The independent parallax controller still gives each fixed layer its own speed.
 const atmosphereMotion = motion.match(/var atmosphereLayers = parallax \? \[([\s\S]*?)\n  \].*?;/);
 assert.ok(atmosphereMotion, 'fixed wallpaper layers must remain connected to the parallax controller');
-const amounts = [...atmosphereMotion[1].matchAll(/amount:\s*(\d+),\s*mobileAmount:\s*(\d+)/g)].map((match) => [Number(match[1]), Number(match[2])]);
 const travel = [...atmosphereMotion[1].matchAll(/travel:\s*(\d+),\s*mobileTravel:\s*(\d+)/g)].map((match) => [Number(match[1]), Number(match[2])]);
-assert.ok(amounts.length >= 10 && new Set(amounts.map(([desktop]) => desktop)).size >= 4, 'wallpaper layers need independent depth amplitudes');
-assert.ok(travel.length >= 10 && new Set(travel.map(([desktop]) => desktop)).size >= 4, 'wallpaper layers need independent scroll speeds');
-assert.match(motion, /querySelector\('\.astrolabe'\), section: doc\.getElementById\('library'\)/);
-
+assert.ok(new Set(travel.map(([desktop]) => desktop)).size >= 2, 'independent desktop depths');
+assert.ok(new Set(travel.map(([,mobile]) => mobile)).size >= 2, 'independent mobile depths');
 console.log('PASS profile depth layers and story runtime contracts');
